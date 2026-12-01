@@ -4802,10 +4802,35 @@ async function loadPersonalRecords() {
 
     // ✅ VẼ BẢNG THỐNG KÊ CÔNG ĐOẠN (ĐÃ KHÔI PHỤC)
     var taskCountMap = {};
+    // Chi tiet cong doan: chi tach "lam rieng" va "lam kem"; khong doi tong cong goc.
+    var taskCombinationMap = {};
     personalRecs.forEach(function(r) {
         var shiftName = r.shift ? r.shift.split('(')[0].trim().toLowerCase() : '';
         var heSo = shiftName.includes('1/2') || shiftName.includes('bán tg') ? 0.5 : (shiftName.includes('nghỉ') || shiftName.includes('off') ? 0 : 1);
-        (r.tasks || []).forEach(function(t) { taskCountMap[t.task] = (taskCountMap[t.task] || 0) + heSo; });
+        var tasksInRecord = Array.isArray(r.tasks) ? r.tasks : [];
+        // Giu nguyen thu tu cong doan ghi tren tung ca de hien thi to hop de hieu.
+        var namesInShift = Array.from(new Set(tasksInRecord.map(function(t) {
+            return t && typeof t.task === 'string' ? t.task : '';
+        }).filter(Boolean)));
+        tasksInRecord.forEach(function(t) {
+            var taskName = t && t.task;
+            // Giu nguyen cong thuc tinh so cong cua bang hien tai.
+            taskCountMap[taskName] = (taskCountMap[taskName] || 0) + heSo;
+            if (!heSo || !taskName) return;
+            if (!taskCombinationMap[taskName]) {
+                taskCombinationMap[taskName] = { alone: 0, together: {} };
+            }
+            var companions = namesInShift.filter(function(n) { return n !== taskName; });
+            if (!companions.length) {
+                taskCombinationMap[taskName].alone += heSo;
+            } else {
+                // JSON key bao toan tap cong doan va tranh nham cac ten co dau phay / dau +.
+                var combinationKey = JSON.stringify(namesInShift.slice().sort(function(a, b) { return a.localeCompare(b, 'vi'); }));
+                var entry = taskCombinationMap[taskName].together[combinationKey];
+                if (!entry) entry = taskCombinationMap[taskName].together[combinationKey] = { names: namesInShift.slice(), work: 0 };
+                entry.work += heSo;
+            }
+        });
     });
 
     var taskRanking = Object.entries(taskCountMap).sort(function(a, b) { return b[1] - a[1]; });
@@ -4818,7 +4843,35 @@ async function loadPersonalRecords() {
             var barColor = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#ef4444'][idx % 6];
             taskHtml += '<tr><td>' + (idx + 1) + '</td><td><strong>' + item[0] + '</strong></td><td><span style="background:' + barColor + '; color:white; padding:3px 10px; border-radius:12px; font-weight:600; font-size:13px;">' + countDisplay + '</span></td><td>' + percent + '%</td></tr>';
         });
-        taskHtml += '</table></div>';
+        taskHtml += '</table>';
+
+        // Chi hien thi phan ra chi tiet cho cong doan Boc NL.
+        // Giu nguyen cong thuc tinh so cong va cac dong thong ke hien tai.
+        var bocNLTaskName = taskRanking.map(function(item) { return item[0]; }).find(function(name) {
+            return typeof name === 'string' && name.trim().toLocaleLowerCase('vi') === 'bốc nl';
+        });
+        if (bocNLTaskName && taskCombinationMap[bocNLTaskName]) {
+            var bocBreakdown = taskCombinationMap[bocNLTaskName];
+            function escapeBocNLNote(value) {
+                return String(value).replace(/[&<>"']/g, function(ch) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+                });
+            }
+            function formatBocNLWork(value) {
+                return String(Math.round(value * 100) / 100).replace('.', ',');
+            }
+            var bocCombinations = Object.keys(bocBreakdown.together).map(function(key) {
+                return bocBreakdown.together[key];
+            }).sort(function(a, b) { return b.work - a.work; });
+            taskHtml += '<div class="personal-bocnl-note">';
+            taskHtml += '<div class="personal-bocnl-title">' + escapeBocNLNote(bocNLTaskName) + ': ' + formatBocNLWork(taskCountMap[bocNLTaskName]) + ' công</div>';
+            taskHtml += '<div class="personal-bocnl-line">• Làm riêng: ' + formatBocNLWork(bocBreakdown.alone) + ' công</div>';
+            bocCombinations.forEach(function(item) {
+                taskHtml += '<div class="personal-bocnl-line">• Kết hợp ' + item.names.map(escapeBocNLNote).join(' + ') + ': ' + formatBocNLWork(item.work) + ' công</div>';
+            });
+            taskHtml += '</div>';
+        }
+        taskHtml += '</div>';
         summaryHTML += taskHtml;
     }
     
