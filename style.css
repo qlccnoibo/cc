@@ -2769,3 +2769,27 @@ body.admin-mode .employee-only {
     background-color: #f1f5f9;
   }
 }
+
+/* Tổng công NV: nhấn tên để mở chi tiết Cá nhân */
+#subTabEmployeeWorkdays .workdays-person-link {
+  display: inline-block;
+  max-width: 100%;
+  padding: 5px 1px;
+  border: 0;
+  background: transparent;
+  color: #1d4ed8;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+#subTabEmployeeWorkdays .workdays-person-link:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+#subTabEmployeeWorkdays .workdays-person-link:active { opacity: .65; }

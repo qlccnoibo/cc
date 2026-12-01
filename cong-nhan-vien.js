@@ -81,9 +81,56 @@
     const work = filtered.reduce((sum,r)=>sum+r.work,0);
     summary.textContent = `${filtered.length} nhân viên · ${formatWork(work)} công · ${all?'Toàn bộ dữ liệu đã tải':('Tháng '+month)}. Số liệu dựa trên dữ liệu đã đồng bộ trong thiết bị.`;
     let html = '<table class="workdays-table"><thead><tr><th>STT</th><th>Nhân viên</th><th class="workdays-number">Tổng công</th><th class="workdays-number">Ngày nghỉ</th></tr></thead><tbody>';
-    filtered.forEach((r,i) => { html += `<tr><td>${i+1}</td><td>${htmlText(nameLabel(r.name))}</td><td class="workdays-number workdays-total">${formatWork(r.work)}</td><td class="workdays-number">${r.leave}</td></tr>`; });
+    filtered.forEach((r,i) => {
+      html += `<tr><td>${i+1}</td><td><button type="button" class="workdays-person-link" data-workdays-index="${i}" title="Xem chi tiết chấm công của ${htmlText(nameLabel(r.name))}">${htmlText(nameLabel(r.name))}</button></td><td class="workdays-number workdays-total">${formatWork(r.work)}</td><td class="workdays-number">${r.leave}</td></tr>`;
+    });
     result.innerHTML = html + (filtered.length ? '</tbody></table>' : '<tr><td colspan="4" style="text-align:center">Không có nhân viên phù hợp</td></tr></tbody></table>');
   };
+  // Điều hướng sang tab Cá nhân bằng đúng tên đầy đủ của nhân viên.
+  // Dùng chỉ số trong mảng đã lọc, không đưa tên nhân viên vào JavaScript inline.
+  window.openWorkdaysPersonalDetail = function (index) {
+    const person = lastExport[index];
+    if (!person || !person.name || typeof window.switchTab !== 'function') return;
+    const periodEl = document.getElementById('workdaysPeriod');
+    const monthEl = document.getElementById('workdaysMonth');
+    const period = periodEl && periodEl.value === 'all' ? 'all' : 'month';
+    const month = monthEl ? monthEl.value : '';
+    // Lưu lựa chọn trước khi dựng tab Cá nhân để giữ đúng tháng đang xem.
+    localStorage.setItem('personal_date_type', period);
+    if (month) localStorage.setItem('personal_selected_month', month);
+    window.switchTab('CaNhan');
+    const nameInput = document.getElementById('personalEmpInput');
+    if (!nameInput) return;
+    nameInput.value = person.name;
+    if (typeof window.toggleClearButton === 'function') {
+      window.toggleClearButton('personalEmpInput', 'personalClearBtn');
+    }
+    document.querySelectorAll('#personalContent .date-type-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.type === period);
+    });
+    const personalMonth = document.getElementById('personalMonthInput');
+    if (personalMonth) {
+      if (month) personalMonth.value = month;
+      personalMonth.style.display = period === 'month' ? 'block' : 'none';
+    }
+    const personalYear = document.getElementById('personalYearInput');
+    if (personalYear) personalYear.style.display = 'none';
+    const quarterButtons = document.getElementById('quarterButtons');
+    if (quarterButtons) quarterButtons.style.display = 'none';
+    if (typeof window.loadPersonalRecords === 'function') window.loadPersonalRecords();
+    const personalPage = document.getElementById('pageCaNhan');
+    if (personalPage && typeof personalPage.scrollIntoView === 'function') {
+      personalPage.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  };
+  // Một listener dùng cho toàn bộ các lần render lại bảng; không tạo listener trùng.
+  document.addEventListener('click', function(event) {
+    const button = event.target.closest && event.target.closest('#workdaysTable .workdays-person-link');
+    if (!button) return;
+    const index = Number(button.dataset.workdaysIndex);
+    if (Number.isInteger(index) && index >= 0) window.openWorkdaysPersonalDetail(index);
+  });
+
   window.refreshEmployeeWorkdaysMonth = async function () {
     const month = monthValue();
     const button = document.querySelector('#subTabEmployeeWorkdays button[onclick="refreshEmployeeWorkdaysMonth()"]');

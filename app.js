@@ -4301,18 +4301,15 @@ var now = new Date();
 var currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
 
 setTimeout(function() {
-    // Đánh dấu nút "Theo tháng" active
+    // Giữ đúng bộ lọc khi điều hướng từ Tổng công NV sang Cá nhân.
+    var selectedType = localStorage.getItem('personal_date_type') || 'month';
     document.querySelectorAll('.date-type-btn').forEach(function(btn) {
-        btn.classList.remove('active');
+        btn.classList.toggle('active', btn.dataset.type === selectedType);
     });
-    var monthBtn = document.querySelector('.date-type-btn[data-type="month"]');
-    if (monthBtn) monthBtn.classList.add('active');
-    
-    // Set tháng hiện tại vào input
     var monthInput = document.getElementById('personalMonthInput');
     if (monthInput) {
-        monthInput.value = currentMonth;
-        monthInput.style.display = 'block';
+        monthInput.value = localStorage.getItem('personal_selected_month') || currentMonth;
+        monthInput.style.display = selectedType === 'month' ? 'block' : 'none';
     }
     
     initPersonalEmpAutocomplete();
@@ -4408,6 +4405,7 @@ function initPersonalEmpAutocomplete() {
     autocomplete = document.getElementById('personalEmpAutocomplete');
   if (!input || !autocomplete) return;
   var newInput = input.cloneNode(true);
+  newInput.value = input.value; // Giữ tên khi autocomplete khởi tạo trễ.
   input.parentNode.replaceChild(newInput, input);
   input = newInput;
   input.addEventListener('input', function() {
@@ -4548,8 +4546,12 @@ async function loadPersonalRecords() {
     if (!empName) { recordsEl.innerHTML = ''; summaryEl.innerHTML = ''; return; }
 
     // 3. Tìm nhân viên
+    // Ưu tiên tên đầy đủ/mã nhân viên khi được chuyển từ bảng Tổng công;
+    // vẫn giữ cách tìm tên rút gọn như trước cho ô nhập thủ công.
     var matchedEmp = emp.find(function(e) {
-        return cleanEmployeeName(e.name).toLowerCase() === empName.toLowerCase() || e.name.toLowerCase() === empName.toLowerCase();
+        return e.name.toLowerCase() === empName.toLowerCase();
+    }) || emp.find(function(e) {
+        return cleanEmployeeName(e.name).toLowerCase() === empName.toLowerCase();
     });
 
     if (!matchedEmp) {
