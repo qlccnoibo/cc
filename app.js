@@ -2284,8 +2284,13 @@ window.selectAllMissingForDate = async function(dateStr) {
       return false;
     }
     var today = getLocalDateStr();
-    if (dateStr.slice(0, 7) !== today.slice(0, 7) || dateStr > today) {
-      await showAlert('Chỉ được chọn ngày thiếu công trong tháng hiện tại.');
+    var chosenMonth = getMissingEmpSelectedMonth();
+    if (dateStr.slice(0, 7) !== chosenMonth || dateStr > today) {
+      await showAlert('Chỉ được chọn ngày thiếu công trong tháng đang kiểm tra, không chọn ngày tương lai.');
+      return false;
+    }
+    if (!isMissingEmpMonthReady()) {
+      await showAlert('Hãy đợi đối chiếu dữ liệu tháng ' + chosenMonth + ' với Firebase xong rồi chọn nhanh để tránh chấm công trùng.');
       return false;
     }
 
@@ -2348,54 +2353,131 @@ window.toggleMissingEmp = function() {
   if (section) section.classList.toggle('open');
 };
 
+// Tháng thiếu công được chọn độc lập với ngày đang nhập trong biểu mẫu chấm công.
+// Dùng hai select thay input[type=month] để tránh lỗi tràn khung Safari trên iPhone.
+var _missingEmpMonth = getLocalDateStr().slice(0, 7);
+var _missingEmpMonthLoading = false;
+var _missingEmpMonthVerified = Object.create(null);
+var _missingEmpMonthError = '';
+var _missingEmpMonthRequest = 0;
+
+function _setupMissingEmpMonthControls() {
+  var monthEl = document.getElementById('missingEmpMonthPart');
+  var yearEl = document.getElementById('missingEmpYearPart');
+  if (!monthEl || !yearEl) return;
+  var today = getLocalDateStr();
+  var currentYear = Number(today.slice(0, 4));
+  var earliestYear = currentYear - 10;
+  // Những tháng xa hơn vẫn truy cập được nếu có dữ liệu cũ trên máy.
+  L(REC_KEY, []).forEach(function(r) {
+    if (r && /^\d{4}-\d{2}-\d{2}$/.test(r.date || '')) {
+      earliestYear = Math.min(earliestYear, Number(r.date.slice(0, 4)));
+    }
+  });
+  if (!monthEl.options.length) {
+    for (var m = 1; m <= 12; m++) {
+      var opt = document.createElement('option');
+      opt.value = String(m).padStart(2, '0');
+      opt.textContent = 'Tháng ' + m;
+      monthEl.appendChild(opt);
+    }
+  }
+  // Thêm năm mới khi ứng dụng vẫn mở qua thời điểm giao năm.
+  if (!yearEl.options.length || yearEl.dataset.latestYear !== String(currentYear)) {
+    yearEl.innerHTML = '';
+    for (var y = currentYear; y >= earliestYear; y--) {
+      var yOpt = document.createElement('option');
+      yOpt.value = String(y);
+      yOpt.textContent = 'Năm ' + y;
+      yearEl.appendChild(yOpt);
+    }
+    yearEl.dataset.latestYear = String(currentYear);
+  }
+  var parts = _missingEmpMonth.split('-');
+  monthEl.value = parts[1];
+  yearEl.value = parts[0];
+}
+
+function getMissingEmpSelectedMonth() { return _missingEmpMonth; }
+function isMissingEmpMonthReady() {
+  // Tháng hiện tại giữ cách chọn nhanh cũ; tháng trước phải đối chiếu Firebase.
+  var current = getLocalDateStr().slice(0, 7);
+  return !_missingEmpMonthLoading && !_missingEmpMonthError &&
+    (_missingEmpMonth === current || !!_missingEmpMonthVerified[_missingEmpMonth]);
+}
+
+window.changeMissingEmpMonth = async function() {
+  var monthEl = document.getElementById('missingEmpMonthPart');
+  var yearEl = document.getElementById('missingEmpYearPart');
+  if (!monthEl || !yearEl) return;
+  var month = yearEl.value + '-' + monthEl.value;
+  var todayMonth = getLocalDateStr().slice(0, 7);
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month > todayMonth) {
+    await showAlert('Vui lòng chọn tháng không vượt quá tháng hiện tại.');
+    _setupMissingEmpMonthControls();
+    return;
+  }
+  _missingEmpMonth = month;
+  await refreshMissingEmp();
+};
+
 window.refreshMissingEmp = async function() {
+  var month = _missingEmpMonth;
+  var requestId = ++_missingEmpMonthRequest;
+  _missingEmpMonthLoading = true;
+  _missingEmpMonthError = '';
+  renderMissingEmployees();
   try {
-    var month=getLocalDateStr().slice(0,7);
     await _syncFirebaseLists();
-    await _fetchFirebaseMonth(month,true);
-    refreshAllUI();
+    await _fetchFirebaseMonth(month, true);
+    _missingEmpMonthVerified[month] = true;
+    // Không kết luận tháng khác đã đủ dữ liệu khi người dùng đổi tháng liên tiếp.
+    if (requestId === _missingEmpMonthRequest && month === _missingEmpMonth) {
+      _missingEmpMonthLoading = false;
+      refreshAllUI();
+      renderMissingEmployees();
+    }
   } catch(e) {
-    console.warn('Không tải mới được dữ liệu chấm công:',e);
-    renderMissingEmployees();
-    await showAlert('⚠️ Đang hiển thị dữ liệu trên máy. Không tải được Firebase: '+e.message);
+    console.warn('Không tải mới được dữ liệu chấm công tháng ' + month + ':', e);
+    if (requestId === _missingEmpMonthRequest && month === _missingEmpMonth) {
+      _missingEmpMonthLoading = false;
+      _missingEmpMonthVerified[month] = false;
+      _missingEmpMonthError = e && e.message ? e.message : String(e);
+      renderMissingEmployees();
+      await showAlert('⚠️ Chưa đối chiếu được tháng ' + month + ' với Firebase. Đang hiển thị dữ liệu trên máy; chưa nên chấm bù khi chưa tải đủ. ' + _missingEmpMonthError);
+    }
   }
 };
 
 function getMissingEmployees() {
-  var now = new Date();
-  var currentYear = now.getFullYear();
-  var currentMonth = now.getMonth() + 1;
-  var currentDay = now.getDate();
-  var monthPrefix = currentYear + '-' + String(currentMonth).padStart(2, '0');
+  var today = getLocalDateStr();
+  var monthPrefix = _missingEmpMonth;
+  var lastDayOfMonth = new Date(Number(monthPrefix.slice(0, 4)), Number(monthPrefix.slice(5, 7)), 0).getDate();
+  var endDay = monthPrefix === today.slice(0, 7) ? Number(today.slice(8, 10)) : lastDayOfMonth;
+  if (monthPrefix > today.slice(0, 7)) endDay = 0;
   var allRecords = L(REC_KEY, []);
   var empDaysMap = Object.create(null);
-  // Chỉ sử dụng danh sách nhân viên đã tải; không được báo 'đủ' nếu thiếu danh mục.
+  // Tính cả bản ghi Nghỉ là đã chấm công cho ngày đó, giống thuật toán cũ.
   emp.forEach(function(e) {
     if (e && e.name) empDaysMap[String(e.name).trim()] = new Set();
   });
   allRecords.forEach(function(r) {
     if (!r || r.deleted || !r.date || !r.employee) return;
-    var name=String(r.employee).trim();
-    if (r.date.startsWith(monthPrefix) && empDaysMap[name]) {
-      empDaysMap[name].add(r.date);
-    }
+    var name = String(r.employee).trim();
+    if (r.date.startsWith(monthPrefix) && empDaysMap[name]) empDaysMap[name].add(r.date);
   });
   var missing = [];
   emp.forEach(function(e) {
+    if (!e || !e.name) return;
     var missingDays = [];
-    for (var day = 1; day <= currentDay; day++) {
+    var seen = empDaysMap[String(e.name).trim()];
+    for (var day = 1; day <= endDay; day++) {
       var dateStr = monthPrefix + '-' + String(day).padStart(2, '0');
-      if (!empDaysMap[String(e.name).trim()].has(dateStr)) {
-        missingDays.push(dateStr);
-      }
+      if (!seen.has(dateStr)) missingDays.push(dateStr);
     }
-    if (missingDays.length > 0) {
-      missing.push({ name: e.name, missingDays: missingDays });
-    }
+    if (missingDays.length) missing.push({ name: e.name, missingDays: missingDays });
   });
-  missing.sort(function(a, b) {
-    return b.missingDays.length - a.missingDays.length;
-  });
+  missing.sort(function(a, b) { return b.missingDays.length - a.missingDays.length; });
   return missing;
 }
 
@@ -2403,6 +2485,28 @@ function renderMissingEmployees() {
   var listEl = document.getElementById('missingEmpList');
   var countEl = document.getElementById('missingEmpCount');
   if (!listEl || !countEl) return;
+  _setupMissingEmpMonthControls();
+  var status = document.getElementById('missingEmpMonthStatus');
+  if (status) {
+    if (_missingEmpMonthLoading) {
+      status.textContent = '⏳ Đang đối chiếu tháng ' + _missingEmpMonth + ' với Firebase…';
+      status.className = 'missing-month-status is-loading';
+    } else if (_missingEmpMonthError) {
+      status.textContent = '⚠️ Chưa tải đủ Firebase: đang xem bản ghi trên thiết bị. Chức năng chọn nhanh tạm khóa.';
+      status.className = 'missing-month-status is-warning';
+    } else if (_missingEmpMonthVerified[_missingEmpMonth]) {
+      status.textContent = '✅ Đã đối chiếu bản ghi tháng ' + _missingEmpMonth + ' với Firebase.';
+      status.className = 'missing-month-status is-ready';
+    } else {
+      status.textContent = 'ℹ️ Đang hiển thị dữ liệu lưu trên thiết bị. Nhấn Làm mới để đối chiếu Firebase.';
+      status.className = 'missing-month-status';
+    }
+  }
+  if (_missingEmpMonthLoading) {
+    countEl.textContent = '…';
+    listEl.innerHTML = '<div class="missing-emp-empty">⏳ Đang tải dữ liệu tháng ' + _missingEmpMonth + '…</div>';
+    return;
+  }
   var missing = getMissingEmployees();
   countEl.textContent = missing.length;
   countEl.className = 'missing-emp-count';
@@ -2442,6 +2546,7 @@ function renderMissingEmployees() {
         var button = document.createElement('button');
         button.type = 'button'; // Nằm trong form: tuyệt đối không submit khi chỉ chọn ngày
         button.className = 'missing-bulk-day-btn' + (_bulkMissingDate === dateStr ? ' is-selected' : '');
+        button.disabled = !isMissingEmpMonthReady();
         button.dataset.date = dateStr;
         button.setAttribute('aria-pressed', String(_bulkMissingDate === dateStr));
         button.setAttribute('aria-label', 'Chọn ' + dates[dateStr] + ' nhân viên chưa chấm công ngày ' + formatDate(dateStr));
@@ -2497,7 +2602,12 @@ function renderMissingEmployees() {
           this.style.borderColor = '#fcd34d';
           this.style.transform = 'translateY(0)';
         };
-        daySpan.onclick = function() {
+        daySpan.onclick = async function() {
+          if (!isAdmin) return;
+          if (!isMissingEmpMonthReady()) {
+            await showAlert('Hãy làm mới và đối chiếu dữ liệu tháng với Firebase trước khi chấm bù.');
+            return;
+          }
           var dateInput = document.getElementById('attDate');
           if (dateInput) dateInput.value = dateStr;
           if (!isEmployeeSelected(item.name)) {

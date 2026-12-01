@@ -2793,3 +2793,48 @@ body.admin-mode .employee-only {
   border-radius: 3px;
 }
 #subTabEmployeeWorkdays .workdays-person-link:active { opacity: .65; }
+
+/* Chọn tháng cho danh sách thiếu chấm công: tránh tràn khung Safari iPhone. */
+#missingEmpSection .missing-month-filter {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 0 10px;
+  box-sizing: border-box;
+}
+#missingEmpSection .missing-month-filter > label {
+  display: block;
+  margin-bottom: 5px;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 700;
+}
+#missingEmpSection .missing-month-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+#missingEmpSection .missing-month-controls select {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 9px 8px;
+  font-size: 14px;
+  border: 1px solid #f5c968;
+  background: #fff;
+  color: #78350f;
+  border-radius: 9px;
+}
+#missingEmpSection .missing-month-status {
+  font-size: 11px;
+  color: #92400e;
+  margin-top: 7px;
+  line-height: 1.45;
+}
+#missingEmpSection .missing-month-status.is-ready { color: #15803d; }
+#missingEmpSection .missing-month-status.is-warning { color: #b45309; }
+#missingEmpSection .missing-bulk-day-btn:disabled { opacity: .55; cursor: not-allowed; }
