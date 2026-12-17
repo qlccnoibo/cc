@@ -2805,7 +2805,6 @@ sortedTasks.forEach(function(task) {
 html += '<div id="subTabConsecutiveWorkdays" style="display:none;">';
 html += '<div class="sub-tab-content-frame">';
 html += '<h3>🔥 Nhân viên đi làm liên tục chưa nghỉ</h3>';
-html += '<p class="muted">Chỉ cần có ít nhất một bản ghi đi làm trong ngày sẽ tính 1 ngày, không phân biệt ca hoặc số ca. Bản ghi Nghỉ sẽ reset chuỗi. Ngày không có dữ liệu chấm công toàn hệ thống được bỏ qua; nhân viên không có bản ghi trong ngày có lịch vẫn giữ nguyên chuỗi.</p>';
 html += '<div class="filter-row" style="gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;">';
 html += '<label for="consecutiveWorkdaysMonth" style="font-weight:600;font-size:14px;white-space:nowrap;">📅 Chọn tháng:</label>';
 html += '<select id="consecutiveWorkdaysMonth" onchange="renderConsecutiveWorkdays()" style="min-width:160px;max-width:220px;"><option value="">Đang tải tháng...</option></select>';
