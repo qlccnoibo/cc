@@ -1,5 +1,5 @@
 // Tăng số này lên mỗi khi bạn sửa code (v1 -> v2 -> v3...)
-var CACHE_NAME = 'chamcong-v10'; 
+var CACHE_NAME = 'chamcong-v11'; 
 
 var urlsToCache = [
     '/cc/',

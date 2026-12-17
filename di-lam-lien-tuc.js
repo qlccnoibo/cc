@@ -40,7 +40,17 @@
         // Nghỉ được ưu tiên nếu một ngày có cả bản ghi Nghỉ và đi làm.
         if (day.leave) streak = 0; else if (day.work) streak++;
       });
-      if (streak > 0) result.push({ name:person.name, label:labelOf(person.name), days:streak });
+      if (streak > 0) {
+        var leaveDates = Array.from(person.days.keys()).filter(function(date) {
+          return date <= monthEnd && person.days.get(date).leave;
+        }).sort();
+        result.push({
+          name:person.name,
+          label:labelOf(person.name),
+          days:streak,
+          latestLeaveDate:leaveDates.length ? leaveDates[leaveDates.length - 1] : ''
+        });
+      }
     });
     if (!isAdmin && typeof getHiddenEmployees === 'function' && Array.isArray(emp)) {
       var hiddenIds = new Set(getHiddenEmployees().map(String));
@@ -95,8 +105,27 @@
       return;
     }
     var html='<table class="workdays-table"><thead><tr><th>STT</th><th>Nhân viên</th><th class="workdays-number">Số ngày liên tục</th></tr></thead><tbody>';
-    visibleResults.forEach(function (person,i) { html += '<tr><td>'+(i+1)+'</td><td>'+escapeHtml(person.label)+'</td><td class="workdays-number workdays-total">'+person.days+' ngày</td></tr>'; });
+    visibleResults.forEach(function (person,i) {
+      html += '<tr class="consecutive-employee-row" data-employee-key="'+escapeHtml(keyOf(person.name))+'" tabindex="0" role="button" aria-label="Xem ngày nghỉ gần nhất của '+escapeHtml(person.label)+'"><td>'+(i+1)+'</td><td>'+escapeHtml(person.label)+'</td><td class="workdays-number workdays-total">'+person.days+' ngày</td></tr>';
+    });
     table.innerHTML=html+'</tbody></table>';
+    function showLeaveInfo(row) {
+      var person = visibleResults.find(function(item) { return keyOf(item.name) === row.getAttribute('data-employee-key'); });
+      if (!person) return;
+      var leaveText = person.latestLeaveDate
+        ? person.latestLeaveDate.split('-').reverse().join('/')
+        : 'Chưa tìm thấy bản ghi Nghỉ trong dữ liệu chấm công hiện có.';
+      var message = 'Nhân viên: ' + person.label + '\\nNgày nghỉ gần nhất: ' + leaveText +
+        (person.latestLeaveDate ? '\\n\\nNgày được xác định từ bản ghi có ca làm là “Nghỉ”, tính đến hết ' + monthLabel(selectedMonth) + '.' : '');
+      if (typeof showAlert === 'function') showAlert(message, 'Ngày nghỉ gần nhất');
+      else window.alert(message);
+    }
+    Array.from(table.querySelectorAll('.consecutive-employee-row')).forEach(function(row) {
+      row.addEventListener('click', function() { showLeaveInfo(row); });
+      row.addEventListener('keydown', function(event) {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); showLeaveInfo(row); }
+      });
+    });
   };
-  window.CHAMCONG_CONSECUTIVE_WORKDAYS_VERSION='20261217-consecutive-v3-month-search';
+  window.CHAMCONG_CONSECUTIVE_WORKDAYS_VERSION='20261217-consecutive-v4-latest-leave';
 })();
