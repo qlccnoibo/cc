@@ -2684,7 +2684,7 @@ function renderStatistics() {
   html += '<button class="sub-tab" onclick="switchSubTab(\'task-detail\')"style="font-size:13px">Theo CĐ</button>';
   html += '<button class="sub-tab" onclick="switchSubTab(\'double-shift\')"style="font-size:13px">Tăng ca</button>';
   html += '<button class="sub-tab" onclick="switchSubTab(\'employee-workdays\')" style="font-size:13px">Tổng công NV</button>';
-  html += '<button class="sub-tab" onclick="switchSubTab(\'pair-ranking\')"style="font-size:13px">Cặp đôi làm chung nhiều nhất</button>';
+  html += '<button class="sub-tab" onclick="switchSubTab(\'consecutive-workdays\')" style="font-size:13px">Đi làm liên tục</button>';
   html += '</div>';
 
   // Dashboard tab
@@ -2802,26 +2802,19 @@ sortedTasks.forEach(function(task) {
   html += '<div id="overtimeDetail"></div>';
   html += '</div>';
 
-html += '<div id="subTabPairRanking" style="display:none;">';
-html += '<div class="card">';
-html += '<h3>🤝 Cặp đồng đội hay làm chung</h3>';
-html += '<div style="display:flex; gap:8px; margin:12px 0; flex-wrap:wrap; align-items:center;">';
-html += '<div style="flex:1; min-width:200px; position:relative;">';
-html += '<input type="text" id="pairSearchInput" placeholder="👤 Nhập tên để tra cứu..." autocomplete="off" style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:6px;" />';
-html += '<div id="pairSearchAutocomplete" class="autocomplete-list"></div>';
+html += '<div id="subTabConsecutiveWorkdays" style="display:none;">';
+html += '<div class="sub-tab-content-frame">';
+html += '<h3>🔥 Nhân viên đi làm liên tục chưa nghỉ</h3>';
+html += '<p class="muted">Chỉ cần có ít nhất một bản ghi đi làm trong ngày sẽ tính 1 ngày, không phân biệt ca hoặc số ca. Bản ghi Nghỉ sẽ reset chuỗi. Ngày không có dữ liệu chấm công toàn hệ thống được bỏ qua; nhân viên không có bản ghi trong ngày có lịch vẫn giữ nguyên chuỗi.</p>';
+html += '<div class="filter-row" style="gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;">';
+html += '<label for="consecutiveWorkdaysMonth" style="font-weight:600;font-size:14px;white-space:nowrap;">📅 Chọn tháng:</label>';
+html += '<select id="consecutiveWorkdaysMonth" onchange="renderConsecutiveWorkdays()" style="min-width:160px;max-width:220px;"><option value="">Đang tải tháng...</option></select>';
+html += '<label for="consecutiveWorkdaysSearch" style="font-weight:600;font-size:14px;white-space:nowrap;">👤 Tìm nhân viên:</label>';
+html += '<input type="search" id="consecutiveWorkdaysSearch" placeholder="Nhập tên nhân viên..." autocomplete="off" oninput="renderConsecutiveWorkdays()" style="flex:1;min-width:180px;max-width:320px;" />';
 html += '</div>';
-html += '<input type="month" id="pairMonth" onchange="showPairRanking()" style="padding:8px; border:1px solid #d1d5db; border-radius:6px;" />';
-html += '<select id="pairTaskSelect" aria-label="Chọn công đoạn" onchange="showPairRanking()" style="flex:1;min-width:175px;max-width:300px;padding:8px;border:1px solid #d1d5db;border-radius:6px;"><option value="">📋 Tất cả công đoạn</option></select>';
-html += '<select id="pairMatchMode" onchange="showPairRanking()" style="padding:8px;border:1px solid #d1d5db;border-radius:6px;"><option value="task">Cùng ca + chung công việc</option><option value="shift">Cùng ngày + cùng ca</option></select>';
-html += '<button class="btn btn-primary btn-sm" onclick="triggerPairSearch()">🔍 Thống kê</button>';
-html += '<button class="btn btn-sm" onclick="clearPairSearch()">✕ Xóa</button>';
-html += '</div>';
-html += '<div id="pairRankingResult"></div>';
-html += '<div style="display:flex; gap:8px; margin:12px 0;">';
-html += '</div>';
-html += '<p style="color:#64748b; font-size:13px; margin:0 0 12px 0;">Nhập tên nhân viên, chọn công đoạn rồi nhấn Thống kê. Chỉ hiển thị Top 3 người làm chung nhiều nhất. Nếu chọn công đoạn cụ thể, cả hai phải cùng làm công đoạn đó trong cùng ngày và ca.</p>';
-html += '</div>';
-html += '</div>';
+html += '<div id="consecutiveWorkdaysSummary" class="muted" style="margin:10px 0;"></div>';
+html += '<div id="consecutiveWorkdaysTable" class="workdays-table-wrap"></div>';
+html += '</div></div>';
 
   // Bảng tổng công từng nhân viên: chỉ đọc records, không sửa dữ liệu.
   html += '<div id="subTabEmployeeWorkdays" style="display:none;">';
@@ -4313,12 +4306,14 @@ window.switchSubTab = function(tabName) {
     taskEl = document.getElementById('subTabTaskDetail'),
     overtimeEl = document.getElementById('subTabOvertime'),
     pairEl = document.getElementById('subTabPairRanking'),
+    consecutiveEl = document.getElementById('subTabConsecutiveWorkdays'),
     workdaysEl = document.getElementById('subTabEmployeeWorkdays');
   if (dashboardEl) dashboardEl.style.display = 'none';
   if (shiftEl) shiftEl.style.display = 'none';
   if (taskEl) taskEl.style.display = 'none';
   if (overtimeEl) overtimeEl.style.display = 'none';
   if (pairEl) pairEl.style.display = 'none';
+  if (consecutiveEl) consecutiveEl.style.display = 'none';
   if (workdaysEl) workdaysEl.style.display = 'none';
   var subTabs = document.querySelectorAll('#statsContent .sub-tab');
   if (tabName === 'dashboard') {
@@ -4341,12 +4336,11 @@ window.switchSubTab = function(tabName) {
     if (subTabs[4]) subTabs[4].classList.add('active');
     if (typeof window.renderEmployeeWorkdays === 'function') window.renderEmployeeWorkdays();
   }
-  else if (tabName === 'pair-ranking') { 
+  else if (tabName === 'consecutive-workdays') {
     if (subTabs[5]) subTabs[5].classList.add('active');
-    var pairEl = document.getElementById('subTabPairRanking');
-    if (pairEl) pairEl.style.display = 'block';
-    showPairRanking();
-}
+    if (consecutiveEl) consecutiveEl.style.display = 'block';
+    if (typeof window.renderConsecutiveWorkdays === 'function') window.renderConsecutiveWorkdays();
+  }
 };
 
 // ==================== PERSONAL TAB FUNCTIONS ====================
