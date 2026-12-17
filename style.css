@@ -2883,3 +2883,42 @@ body.admin-mode .employee-only {
     .personal-bocnl-title { font-size: 17px; }
     .personal-bocnl-line { padding-left: 8px; }
 }
+
+
+/* ===== Bang di lam lien tuc: toi uu rieng cho man hinh dien thoai ===== */
+#subTabConsecutiveWorkdays { min-width: 0; }
+#subTabConsecutiveWorkdays .sub-tab-content-frame,
+#subTabConsecutiveWorkdays #consecutiveWorkdaysTable { min-width: 0; max-width: 100%; }
+#subTabConsecutiveWorkdays .workdays-table-wrap {
+  width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden;
+}
+#subTabConsecutiveWorkdays .workdays-table {
+  width: 100%; min-width: 0; table-layout: fixed; font-size: 13px;
+}
+#subTabConsecutiveWorkdays .workdays-table th,
+#subTabConsecutiveWorkdays .workdays-table td {
+  padding: 9px 8px; white-space: normal; overflow-wrap: anywhere;
+}
+#subTabConsecutiveWorkdays .workdays-table th:nth-child(1),
+#subTabConsecutiveWorkdays .workdays-table td:nth-child(1) { width: 15%; text-align: center; }
+#subTabConsecutiveWorkdays .workdays-table th:nth-child(2),
+#subTabConsecutiveWorkdays .workdays-table td:nth-child(2) { width: 48%; }
+#subTabConsecutiveWorkdays .workdays-table th:nth-child(3),
+#subTabConsecutiveWorkdays .workdays-table td:nth-child(3) { width: 37%; text-align: right; }
+#subTabConsecutiveWorkdays .workdays-table td.workdays-number { white-space: nowrap; }
+@media (max-width: 600px) {
+  #subTabConsecutiveWorkdays .filter-row { align-items: stretch !important; }
+  #subTabConsecutiveWorkdays .filter-row label { flex: 1 1 100%; }
+  #subTabConsecutiveWorkdays #consecutiveWorkdaysMonth,
+  #subTabConsecutiveWorkdays #consecutiveWorkdaysSearch {
+    box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; flex: 1 1 100%;
+  }
+  #subTabConsecutiveWorkdays .workdays-table { font-size: 12px; }
+  #subTabConsecutiveWorkdays .workdays-table th,
+  #subTabConsecutiveWorkdays .workdays-table td { padding: 8px 5px; }
+}
+@media (max-width: 360px) {
+  #subTabConsecutiveWorkdays .workdays-table { font-size: 11px; }
+  #subTabConsecutiveWorkdays .workdays-table th,
+  #subTabConsecutiveWorkdays .workdays-table td { padding: 7px 3px; }
+}
