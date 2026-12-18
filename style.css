@@ -3311,11 +3311,11 @@ body.admin-mode .employee-only {
   max-width: 230px; min-width: 110px; color: #475569; font-size: 13px;
   line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
   cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2; overflow: hidden; transition: background .15s ease;
+  line-clamp: 2; overflow: hidden; transition: background .15s ease;
 }
 .personal-task-detail-note:hover { background: #fff7ed; }
 .personal-task-detail-note.expanded {
-  display: table-cell; -webkit-line-clamp: unset; overflow: visible;
+  display: table-cell; -webkit-line-clamp: unset; overflow: visible;line-clamp: 2;
   white-space: pre-wrap; background: #fffbeb; color: #1e293b; border-radius: 6px;
 }
 .personal-task-detail-note:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }

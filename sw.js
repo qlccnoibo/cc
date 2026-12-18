@@ -1,5 +1,5 @@
 // Tăng số này lên mỗi khi bạn sửa code (v1 -> v2 -> v3...)
-var CACHE_NAME = 'chamcong-v19-mobile-summary-fit-v1'; 
+var CACHE_NAME = 'chamcong-v20-task-frequency-appearance-v4'; 
 
 var urlsToCache = [
     '/cc/',

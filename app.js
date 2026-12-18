@@ -4847,10 +4847,10 @@ async function loadPersonalRecords() {
         });
         taskHtml += '</tbody></table>';
 
-        // Chi tiet chi danh cho cac cong doan co tham gia TO HOP nhieu cong doan.
-        // Neu mot cong doan chi xuat hien o cac dong lam rieng thi khong dua xuong bang nay,
-        // du so lan o bang tren la 2, 4 hay 5. Khi da du dieu kien (co mat trong to hop),
-        // tong so lan van duoc cong don tu tat ca cac dong (ca lam rieng va ket hop).
+        // Tong hop theo so dong khac nhau tren bang Thong ke cong doan ma
+        // ten cong doan xuat hien. Moi dong chi tinh mot lan xuat hien,
+        // khong dung he so 0.5/1 de quyet dinh dieu kien hien thi.
+        // Cot Lan thuc hien van cong don gia tri co he so cua cac dong do.
         var individualTaskBreakdown = {};
         taskRanking.forEach(function(item) {
             var combinationName = String(item[0] || '');
@@ -4860,23 +4860,22 @@ async function loadPersonalRecords() {
             }).filter(Boolean)));
             if (!individualNames.length || combinationCount <= 0) return;
 
-            var isCombinedTask = individualNames.length > 1;
             individualNames.forEach(function(name) {
                 if (!individualTaskBreakdown[name]) {
-                    individualTaskBreakdown[name] = { total: 0, appearsInCombination: false };
+                    individualTaskBreakdown[name] = { total: 0, appearanceCount: 0 };
                 }
                 var breakdown = individualTaskBreakdown[name];
                 breakdown.total += combinationCount;
-                if (isCombinedTask) breakdown.appearsInCombination = true;
+                breakdown.appearanceCount += 1;
             });
         });
 
         var repeatedTaskBreakdowns = Object.keys(individualTaskBreakdown).map(function(name) {
             return { name: name, data: individualTaskBreakdown[name] };
         }).filter(function(item) {
-            // Hien thi khi cong doan co xuat hien trong it nhat mot to hop
-            // va tong so lan cong don tu bang tren dat tu 2 tro len.
-            return item.data.appearsInCombination && item.data.total >= 2;
+            // Chi hien thi neu ten cong doan xuat hien tren it nhat 2 dong
+            // khac nhau cua bang Thong ke cong doan.
+            return item.data.appearanceCount >= 2;
         }).sort(function(a, b) {
             return b.data.total - a.data.total || a.name.localeCompare(b.name, 'vi');
         });
@@ -4894,7 +4893,7 @@ async function loadPersonalRecords() {
             // theo dau phay va cong don dung so lan/he so da hien thi o bang phia tren.
             // Chi hien thi cong doan co tong so lan > 1.
             taskHtml += '<section class="personal-task-breakdown-wrap" aria-label="Thống kê chi tiết công đoạn">' +
-                '<div class="personal-task-breakdown-heading"><strong>Tổng hợp công đoạn</strong></div>' +
+                '<div class="personal-task-breakdown-heading"><strong>Tổng công đoạn thực hiện</strong></div>' +
                 '<div class="personal-task-frequency-table-wrap"><table class="personal-task-frequency-table">' +
                 '<thead><tr><th>Tên công đoạn</th><th>Lần thực hiện</th></tr></thead><tbody>';
 
