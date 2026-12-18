@@ -3311,12 +3311,11 @@ body.admin-mode .employee-only {
   max-width: 230px; min-width: 110px; color: #475569; font-size: 13px;
   line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
   cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;line-clamp: 2; overflow: hidden; transition: background .15s ease;
-  
+  -webkit-line-clamp: 2; overflow: hidden; transition: background .15s ease;
 }
 .personal-task-detail-note:hover { background: #fff7ed; }
 .personal-task-detail-note.expanded {
-  display: table-cell; -webkit-line-clamp: unset; overflow: visible;line-clamp: 2;
+  display: table-cell; -webkit-line-clamp: unset; overflow: visible;
   white-space: pre-wrap; background: #fffbeb; color: #1e293b; border-radius: 6px;
 }
 .personal-task-detail-note:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
@@ -3426,7 +3425,7 @@ body.admin-mode .employee-only {
 .personal-task-breakdown-table th {
   padding: 9px 7px;
   background: #f1f5f9;
-  color: #f10707 !important;
+  color: #475569;
   text-align: left;
   font-weight: 700;
   border-bottom: 1px solid #e2e8f0;
@@ -3572,4 +3571,24 @@ body.admin-mode .employee-only {
   .personal-task-frequency-table td { padding: 8px 7px; }
   .personal-task-frequency-table th:last-child,
   .personal-task-frequency-table td:last-child { width: 36%; }
+}
+
+
+/* Fix mobile overflow: keep the task-frequency summary card inside the viewport. */
+@media (max-width: 600px) {
+  #personalSummary .personal-task-breakdown-wrap {
+    width: min(100%, calc(100vw - 36px)) !important;
+    max-width: calc(100vw - 36px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+
+  #personalSummary .personal-task-frequency-table-wrap,
+  #personalSummary .personal-task-frequency-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
 }
