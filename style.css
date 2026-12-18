@@ -3141,8 +3141,8 @@ body.admin-mode .employee-only {
   outline: 2px solid #3b82f6;
   outline-offset: -2px;
 }
-#personalSummary .personal-task-detail-modal[hidden] { display: none !important; }
-#personalSummary .personal-task-detail-modal {
+.personal-task-detail-modal[hidden] { display: none !important; }
+.personal-task-detail-modal {
   position: fixed;
   inset: 0;
   z-index: 10050;
@@ -3153,7 +3153,7 @@ body.admin-mode .employee-only {
   box-sizing: border-box;
   background: rgba(15, 23, 42, .48);
 }
-#personalSummary .personal-task-detail-card {
+.personal-task-detail-card {
   width: min(420px, 100%);
   max-height: min(75vh, 620px);
   overflow: auto;
@@ -3163,7 +3163,7 @@ body.admin-mode .employee-only {
   background: #fff;
   box-shadow: 0 12px 36px rgba(0, 0, 0, .22);
 }
-#personalSummary .personal-task-detail-header {
+.personal-task-detail-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -3171,12 +3171,12 @@ body.admin-mode .employee-only {
   margin-bottom: 12px;
   color: #172033;
 }
-#personalSummary .personal-task-detail-title {
+.personal-task-detail-title {
   min-width: 0;
   overflow-wrap: anywhere;
   line-height: 1.4;
 }
-#personalSummary .personal-task-detail-close {
+.personal-task-detail-close {
   flex: 0 0 auto;
   width: 32px;
   height: 32px;
@@ -3188,7 +3188,7 @@ body.admin-mode .employee-only {
   line-height: 1;
   cursor: pointer;
 }
-#personalSummary .personal-task-detail-item {
+.personal-task-detail-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3197,7 +3197,7 @@ body.admin-mode .employee-only {
   border-bottom: 1px solid #e5e7eb;
   font-size: 14px;
 }
-#personalSummary .personal-task-detail-item b {
+.personal-task-detail-item b {
   flex: 0 0 auto;
   padding: 4px 10px;
   border-radius: 999px;
@@ -3205,37 +3205,37 @@ body.admin-mode .employee-only {
   font-weight: 700;
   white-space: nowrap;
 }
-#personalSummary .personal-task-detail-empty { padding: 12px 2px; color: #64748b; }
+.personal-task-detail-empty { padding: 12px 2px; color: #64748b; }
 @media (max-width: 600px) {
   #personalSummary .personal-task-stats-heading {
     padding-left: 30px !important;
     margin-left: 0 !important;
   }
-  #personalSummary .personal-task-detail-card { padding: 14px; }
-  #personalSummary .personal-task-detail-item { font-size: 13px; }
+  .personal-task-detail-card { padding: 14px; }
+  .personal-task-detail-item { font-size: 13px; }
 }
 
 
 /* ===== Personal task detail modal: clear table layout ===== */
-#personalSummary .personal-task-detail-card {
+.personal-task-detail-card {
   width: min(560px, 100%);
   max-height: min(82vh, 720px);
   padding: 18px;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
 }
-#personalSummary .personal-task-detail-header {
+.personal-task-detail-header {
   align-items: center;
   padding-bottom: 12px;
   border-bottom: 1px solid #e8edf4;
   margin-bottom: 12px;
 }
-#personalSummary .personal-task-detail-title {
+.personal-task-detail-title {
   font-size: 16px;
   font-weight: 750;
   color: #172554;
 }
-#personalSummary .personal-task-detail-summary {
+.personal-task-detail-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3248,7 +3248,7 @@ body.admin-mode .employee-only {
   color: #475569;
   font-size: 13px;
 }
-#personalSummary .personal-task-detail-summary strong {
+.personal-task-detail-summary strong {
   display: inline-flex;
   min-width: 30px;
   height: 30px;
@@ -3260,19 +3260,19 @@ body.admin-mode .employee-only {
   color: #fff;
   font-size: 13px;
 }
-#personalSummary .personal-task-detail-table-wrap {
+.personal-task-detail-table-wrap {
   width: 100%;
   overflow-x: auto;
   border: 1px solid #e5eaf1;
   border-radius: 10px;
 }
-#personalSummary .personal-task-detail-table {
+.personal-task-detail-table {
   width: 100%;
   margin: 0;
   border-collapse: separate;
   border-spacing: 0;
 }
-#personalSummary .personal-task-detail-table thead th {
+.personal-task-detail-table thead th {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -3281,44 +3281,83 @@ body.admin-mode .employee-only {
   font-weight: 700;
   white-space: nowrap;
 }
-#personalSummary .personal-task-detail-table th,
-#personalSummary .personal-task-detail-table td {
+.personal-task-detail-table th,
+.personal-task-detail-table td {
   padding: 11px 12px;
   border-bottom: 1px solid #edf1f5;
   vertical-align: middle;
 }
-#personalSummary .personal-task-detail-table tbody tr:last-child td { border-bottom: 0; }
-#personalSummary .personal-task-detail-table tbody tr:nth-child(even) { background: #fafcff; }
-#personalSummary .personal-task-detail-table tbody tr:hover { background: #f0f7ff; }
-#personalSummary .personal-task-detail-stt { width: 54px; color: #64748b; text-align: center; font-weight: 650; }
-#personalSummary .personal-task-detail-date { font-weight: 600; color: #1e293b; }
-#personalSummary .personal-task-detail-shift { width: 110px; text-align: center; }
-#personalSummary .personal-task-detail-shift .shift-badge { display: inline-flex; justify-content: center; min-width: 58px; }
-#personalSummary .personal-task-detail-empty { padding: 22px 12px; text-align: center; color: #64748b; background: #f8fafc; border-radius: 10px; }
+.personal-task-detail-table tbody tr:last-child td { border-bottom: 0; }
+.personal-task-detail-table tbody tr:nth-child(even) { background: #fafcff; }
+.personal-task-detail-table tbody tr:hover { background: #f0f7ff; }
+.personal-task-detail-stt { width: 54px; color: #64748b; text-align: center; font-weight: 650; }
+.personal-task-detail-date { font-weight: 600; color: #1e293b; }
+.personal-task-detail-shift { width: 110px; text-align: center; }
+.personal-task-detail-shift .shift-badge { display: inline-flex; justify-content: center; min-width: 58px; }
+.personal-task-detail-empty { padding: 22px 12px; text-align: center; color: #64748b; background: #f8fafc; border-radius: 10px; }
 @media (max-width: 600px) {
-  #personalSummary .personal-task-detail-modal { padding: 12px; }
-  #personalSummary .personal-task-detail-card { width: 100%; max-height: 84vh; padding: 14px 12px; border-radius: 14px; }
-  #personalSummary .personal-task-detail-title { font-size: 14px; }
-  #personalSummary .personal-task-detail-table th,
-  #personalSummary .personal-task-detail-table td { padding: 10px 8px; font-size: 12px; }
-  #personalSummary .personal-task-detail-stt { width: 42px; }
-  #personalSummary .personal-task-detail-shift { width: 90px; }
+  .personal-task-detail-modal { padding: 12px; }
+  .personal-task-detail-card { width: 100%; max-height: 84vh; padding: 14px 12px; border-radius: 14px; }
+  .personal-task-detail-title { font-size: 14px; }
+  .personal-task-detail-table th,
+  .personal-task-detail-table td { padding: 10px 8px; font-size: 12px; }
+  .personal-task-detail-stt { width: 42px; }
+  .personal-task-detail-shift { width: 90px; }
 }
 
 
 /* Ghi chu trong bang chi tiet cong doan: rut gon va cham de mo rong */
-#personalSummary .personal-task-detail-note {
+.personal-task-detail-note {
   max-width: 230px; min-width: 110px; color: #475569; font-size: 13px;
   line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
   cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; overflow: hidden; transition: background .15s ease;
 }
-#personalSummary .personal-task-detail-note:hover { background: #fff7ed; }
-#personalSummary .personal-task-detail-note.expanded {
+.personal-task-detail-note:hover { background: #fff7ed; }
+.personal-task-detail-note.expanded {
   display: table-cell; -webkit-line-clamp: unset; overflow: visible;
   white-space: pre-wrap; background: #fffbeb; color: #1e293b; border-radius: 6px;
 }
-#personalSummary .personal-task-detail-note:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
+.personal-task-detail-note:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
 @media (max-width: 600px) {
-  #personalSummary .personal-task-detail-note { min-width: 90px; max-width: 150px; font-size: 11px; }
+  .personal-task-detail-note { min-width: 90px; max-width: 150px; font-size: 11px; }
+}
+
+
+/* ===== Popup chi tiet cong doan: portal tren body, tach khoi stacking context ===== */
+.personal-task-detail-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px !important;
+  box-sizing: border-box;
+  background: rgba(15, 23, 42, .56) !important;
+  isolation: isolate;
+}
+.personal-task-detail-modal[hidden] { display: none !important; }
+.personal-task-detail-card {
+  width: min(560px, calc(100vw - 36px)) !important;
+  max-width: calc(100vw - 36px) !important;
+  max-height: min(78vh, 720px) !important;
+  overflow: auto !important;
+  box-sizing: border-box;
+  border: 1.5px solid #cbd5e1 !important;
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 22px 60px rgba(15, 23, 42, .30), 0 0 0 1px rgba(255,255,255,.75) !important;
+}
+.personal-task-detail-table-wrap { max-width: 100%; }
+@media (max-width: 600px) {
+  .personal-task-detail-modal { padding: 18px !important; }
+  .personal-task-detail-card {
+    width: calc(100vw - 36px) !important;
+    max-width: calc(100vw - 36px) !important;
+    max-height: 78vh !important;
+    padding: 14px 12px !important;
+    border-width: 1.5px !important;
+    border-radius: 16px !important;
+  }
 }

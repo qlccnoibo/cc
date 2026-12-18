@@ -4886,7 +4886,14 @@ async function loadPersonalRecords() {
         var taskDetailModal = taskStatsWrap.querySelector('.personal-task-detail-modal');
         var taskDetailTitle = taskStatsWrap.querySelector('.personal-task-detail-title');
         var taskDetailContent = taskStatsWrap.querySelector('.personal-task-detail-content');
-        function closeTaskDetail() { if (taskDetailModal) taskDetailModal.hidden = true; }
+        var taskDetailPreviousBodyOverflow = '';
+        function closeTaskDetail() {
+            if (taskDetailModal) taskDetailModal.hidden = true;
+            if (document.body) {
+                document.body.style.overflow = taskDetailPreviousBodyOverflow;
+                if (taskDetailModal && taskDetailModal.parentNode === document.body) document.body.removeChild(taskDetailModal);
+            }
+        }
         function openTaskDetail(index) {
             var selectedTask = taskRanking[index];
             if (!selectedTask || !taskDetailModal) return;
@@ -4914,13 +4921,18 @@ async function loadPersonalRecords() {
                     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleFullNote(); }
                 });
             });
+            // Dua modal ra truc tiep body de tranh bi cac stacking context/overflow
+            // cua bang va container ben duoi che len khi cuon trang.
+            if (taskDetailModal.parentNode !== document.body) document.body.appendChild(taskDetailModal);
+            taskDetailPreviousBodyOverflow = document.body.style.overflow || '';
+            document.body.style.overflow = 'hidden';
             taskDetailModal.hidden = false;
         }
         taskStatsWrap.querySelectorAll('.personal-task-stat-row').forEach(function(row) {
             row.addEventListener('click', function() { openTaskDetail(Number(row.getAttribute('data-task-index'))); });
             row.addEventListener('keydown', function(event) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openTaskDetail(Number(row.getAttribute('data-task-index'))); } });
         });
-        var closeTaskDetailBtn = taskStatsWrap.querySelector('.personal-task-detail-close');
+        var closeTaskDetailBtn = taskDetailModal.querySelector('.personal-task-detail-close');
         if (closeTaskDetailBtn) closeTaskDetailBtn.addEventListener('click', closeTaskDetail);
         taskDetailModal.addEventListener('click', function(event) { if (event.target === taskDetailModal) closeTaskDetail(); });
     }
