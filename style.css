@@ -2922,3 +2922,88 @@ body.admin-mode .employee-only {
   #subTabConsecutiveWorkdays .workdays-table th,
   #subTabConsecutiveWorkdays .workdays-table td { padding: 7px 3px; }
 }
+
+
+/* Thong ke cong doan trong tab Ca nhan: toi uu cho dien thoai */
+.personal-task-stats-wrap {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.personal-task-stats-table {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.personal-task-stats-table th,
+.personal-task-stats-table td {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.personal-task-stats-table th:nth-child(1),
+.personal-task-stats-table td:nth-child(1) {
+  width: 11%;
+  padding-left: 7px;
+  padding-right: 5px;
+}
+.personal-task-stats-table th:nth-child(2),
+.personal-task-stats-table td:nth-child(2) {
+  width: 47%;
+}
+.personal-task-stats-table th:nth-child(3),
+.personal-task-stats-table td:nth-child(3),
+.personal-task-stats-table th:nth-child(4),
+.personal-task-stats-table td:nth-child(4) {
+  width: 21%;
+}
+.personal-task-stats-table td:nth-child(2) strong {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+@media (max-width: 600px) {
+  .personal-task-stats-wrap {
+    padding: 10px !important;
+    overflow: hidden;
+  }
+  .personal-task-stats-wrap h4 {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .personal-task-stats-table {
+    font-size: 12px;
+  }
+  .personal-task-stats-table th,
+  .personal-task-stats-table td {
+    padding: 7px 5px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .personal-task-stats-table th {
+    white-space: normal !important;
+  }
+  .personal-task-stats-table td:nth-child(1) {
+    text-align: center;
+  }
+  .personal-task-stats-table td:nth-child(3),
+  .personal-task-stats-table td:nth-child(4) {
+    text-align: center;
+  }
+  .personal-task-stats-table td:nth-child(3) span {
+    display: inline-block;
+    min-width: 22px;
+    padding: 3px 7px !important;
+    box-sizing: border-box;
+  }
+}
+@media (max-width: 360px) {
+  .personal-task-stats-wrap { padding: 8px !important; }
+  .personal-task-stats-table th,
+  .personal-task-stats-table td {
+    padding: 6px 3px;
+    font-size: 11px;
+  }
+}

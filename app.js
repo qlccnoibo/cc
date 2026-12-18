@@ -2805,6 +2805,7 @@ sortedTasks.forEach(function(task) {
 html += '<div id="subTabConsecutiveWorkdays" style="display:none;">';
 html += '<div class="sub-tab-content-frame">';
 html += '<h3>🔥 Nhân viên đi làm liên tục chưa nghỉ</h3>';
+html += '<p class="muted">Chỉ cần có ít nhất một bản ghi đi làm trong ngày sẽ tính 1 ngày, không phân biệt ca hoặc số ca. Bản ghi Nghỉ sẽ reset chuỗi. Ngày không có dữ liệu chấm công toàn hệ thống được bỏ qua; nhân viên không có bản ghi trong ngày có lịch vẫn giữ nguyên chuỗi.</p>';
 html += '<div class="filter-row" style="gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;">';
 html += '<label for="consecutiveWorkdaysMonth" style="font-weight:600;font-size:14px;white-space:nowrap;">📅 Chọn tháng:</label>';
 html += '<select id="consecutiveWorkdaysMonth" onchange="renderConsecutiveWorkdays()" style="min-width:160px;max-width:220px;"><option value="">Đang tải tháng...</option></select>';
@@ -4795,40 +4796,45 @@ async function loadPersonalRecords() {
 
     // ✅ VẼ BẢNG THỐNG KÊ CÔNG ĐOẠN (ĐÃ KHÔI PHỤC)
     var taskCountMap = {};
-    // Chi tiet cong doan: chi tach "lam rieng" va "lam kem"; khong doi tong cong goc.
+    // Moi to hop cong doan trong mot ca la mot muc thong ke rieng.
+    // Ten cong doan giu dung thu tu tren ban ghi va noi bang mot dau cach.
+    // Neu co nhieu cong doan, ca van chi duoc tinh mot lan (theo he so ca).
+    // Van theo doi cong doan dau tien de duy tri phan chi tiet rieng cua Boc NL.
     var taskCombinationMap = {};
+    var primaryTaskCountMap = {};
     personalRecs.forEach(function(r) {
         var shiftName = r.shift ? r.shift.split('(')[0].trim().toLowerCase() : '';
         var heSo = shiftName.includes('1/2') || shiftName.includes('bán tg') ? 0.5 : (shiftName.includes('nghỉ') || shiftName.includes('off') ? 0 : 1);
         var tasksInRecord = Array.isArray(r.tasks) ? r.tasks : [];
-        // Giu nguyen thu tu cong doan ghi tren tung ca de hien thi to hop de hieu.
         var namesInShift = Array.from(new Set(tasksInRecord.map(function(t) {
-            return t && typeof t.task === 'string' ? t.task : '';
+            return t && typeof t.task === 'string' ? t.task.trim() : '';
         }).filter(Boolean)));
-        tasksInRecord.forEach(function(t) {
-            var taskName = t && t.task;
-            // Giu nguyen cong thuc tinh so cong cua bang hien tai.
-            taskCountMap[taskName] = (taskCountMap[taskName] || 0) + heSo;
-            if (!heSo || !taskName) return;
-            if (!taskCombinationMap[taskName]) {
-                taskCombinationMap[taskName] = { alone: 0, together: {} };
-            }
-            var companions = namesInShift.filter(function(n) { return n !== taskName; });
-            if (!companions.length) {
-                taskCombinationMap[taskName].alone += heSo;
-            } else {
-                // JSON key bao toan tap cong doan va tranh nham cac ten co dau phay / dau +.
-                var combinationKey = JSON.stringify(namesInShift.slice().sort(function(a, b) { return a.localeCompare(b, 'vi'); }));
-                var entry = taskCombinationMap[taskName].together[combinationKey];
-                if (!entry) entry = taskCombinationMap[taskName].together[combinationKey] = { names: namesInShift.slice(), work: 0 };
-                entry.work += heSo;
-            }
-        });
+        if (!namesInShift.length) return;
+
+        // Hien thi ca hai cong doan trong cung mot dong, khong tach thanh hai muc.
+        var statisticTaskName = namesInShift.join(', ');
+        taskCountMap[statisticTaskName] = (taskCountMap[statisticTaskName] || 0) + heSo;
+
+        var primaryTaskName = namesInShift[0];
+        primaryTaskCountMap[primaryTaskName] = (primaryTaskCountMap[primaryTaskName] || 0) + heSo;
+        if (!heSo) return;
+
+        if (!taskCombinationMap[primaryTaskName]) {
+            taskCombinationMap[primaryTaskName] = { alone: 0, together: {} };
+        }
+        if (namesInShift.length === 1) {
+            taskCombinationMap[primaryTaskName].alone += heSo;
+        } else {
+            var combinationKey = JSON.stringify(namesInShift);
+            var entry = taskCombinationMap[primaryTaskName].together[combinationKey];
+            if (!entry) entry = taskCombinationMap[primaryTaskName].together[combinationKey] = { names: namesInShift.slice(), work: 0 };
+            entry.work += heSo;
+        }
     });
 
     var taskRanking = Object.entries(taskCountMap).sort(function(a, b) { return b[1] - a[1]; });
     if (taskRanking.length > 0) {
-        var taskHtml = '<div style="margin-top:16px; background:white; border-radius:12px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.08);"><h4 style="margin:0 0 12px 0;">📋 Thống kê công đoạn</h4><table class="stats-table-compact" style="width:100%;"><tr><th>STT</th><th>Công đoạn</th><th>Số lần</th><th>Tỉ lệ</th></tr>';
+        var taskHtml = '<div class="personal-task-stats-wrap" style="margin-top:16px; background:white; border-radius:12px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.08);"><h4 style="margin:0 0 12px 0;">📋 Thống kê công đoạn</h4><table class="stats-table-compact personal-task-stats-table" style="width:100%;"><tr><th>STT</th><th>Công đoạn</th><th>Số lần</th><th>Tỉ lệ</th></tr>';
         var totalTasks = taskRanking.reduce(function(s, item) { return s + item[1]; }, 0);
         taskRanking.forEach(function(item, idx) {
             var countDisplay = item[1] % 1 === 0 ? item[1].toFixed(0) : item[1].toFixed(1);
@@ -4857,7 +4863,7 @@ async function loadPersonalRecords() {
                 return bocBreakdown.together[key];
             }).sort(function(a, b) { return b.work - a.work; });
             taskHtml += '<div class="personal-bocnl-note">';
-            taskHtml += '<div class="personal-bocnl-title">' + escapeBocNLNote(bocNLTaskName) + ': ' + formatBocNLWork(taskCountMap[bocNLTaskName]) + ' công</div>';
+            taskHtml += '<div class="personal-bocnl-title">' + escapeBocNLNote(bocNLTaskName) + ': ' + formatBocNLWork(primaryTaskCountMap[bocNLTaskName] || 0) + ' công</div>';
             taskHtml += '<div class="personal-bocnl-line">• Làm riêng: ' + formatBocNLWork(bocBreakdown.alone) + ' công</div>';
             bocCombinations.forEach(function(item) {
                 taskHtml += '<div class="personal-bocnl-line">• Kết hợp ' + item.names.map(escapeBocNLNote).join(' + ') + ': ' + formatBocNLWork(item.work) + ' công</div>';
