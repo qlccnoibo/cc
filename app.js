@@ -4816,7 +4816,7 @@ async function loadPersonalRecords() {
         var statisticTaskName = namesInShift.join(', ');
         taskCountMap[statisticTaskName] = (taskCountMap[statisticTaskName] || 0) + heSo;
         if (!taskDetailsMap[statisticTaskName]) taskDetailsMap[statisticTaskName] = [];
-        taskDetailsMap[statisticTaskName].push({ date: r.date || '', shift: r.shift || '-' });
+        taskDetailsMap[statisticTaskName].push({ date: r.date || '', shift: r.shift || '-', note: r.note || '' });
 
         var primaryTaskName = namesInShift[0];
         primaryTaskCountMap[primaryTaskName] = (primaryTaskCountMap[primaryTaskName] || 0) + heSo;
@@ -4891,18 +4891,29 @@ async function loadPersonalRecords() {
             var selectedTask = taskRanking[index];
             if (!selectedTask || !taskDetailModal) return;
             var details = taskDetailsMap[selectedTask[0]] || [];
-            taskDetailTitle.textContent = selectedTask[0] + ' – Ngày và ca thực hiện';
-            taskDetailContent.innerHTML = details.map(function(detail) {
+            taskDetailTitle.textContent = selectedTask[0];
+            var detailRows = details.map(function(detail, detailIndex) {
                 var safeDate = escHtml(typeof formatDate === 'function' ? formatDate(detail.date) : detail.date);
                 // Chi hien thi ten ca, bo phan thoi gian trong ngoac neu co.
                 var rawShift = String(detail.shift || '').split('(')[0].trim();
                 var shiftMatch = rawShift.match(/ca\s*(\d+)/i);
                 var displayShift = shiftMatch ? 'Ca ' + shiftMatch[1] : (rawShift || '-');
-                // Dung chinh xac nhan shift-badge va getShiftColorClass nhu bang Chi tiet cham cong.
+                // Dung cung class shift-badge/getShiftColorClass voi bang Chi tiet cham cong.
                 var shiftBadgeClass = getShiftColorClass(rawShift);
                 var safeShift = escHtml(displayShift);
-                return '<div class="personal-task-detail-item"><span>' + safeDate + '</span><b class="shift-badge ' + shiftBadgeClass + '">' + safeShift + '</b></div>';
-            }).join('') || '<div class="personal-task-detail-empty">Không có dữ liệu chi tiết.</div>';
+                var noteText = detail.note == null || String(detail.note).trim() === '' ? '-' : String(detail.note);
+                var safeNote = escHtml(noteText);
+                return '<tr><td class="personal-task-detail-stt">' + (detailIndex + 1) + '</td><td class="personal-task-detail-date">' + safeDate + '</td><td class="personal-task-detail-shift"><span class="shift-badge ' + shiftBadgeClass + '">' + safeShift + '</span></td><td class="personal-task-detail-note" tabindex="0" role="button" title="Chạm để xem đầy đủ ghi chú">' + safeNote + '</td></tr>';
+            }).join('');
+            taskDetailContent.innerHTML = '<div class="personal-task-detail-summary"><span>Số ngày thực hiện</span><strong>' + details.length + '</strong></div>' +
+                (detailRows ? '<div class="personal-task-detail-table-wrap"><table class="stats-table-compact personal-task-detail-table"><thead><tr><th>STT</th><th>Ngày</th><th>Ca</th><th>Ghi chú</th></tr></thead><tbody>' + detailRows + '</tbody></table></div>' : '<div class="personal-task-detail-empty">Không có dữ liệu chi tiết.</div>');
+            taskDetailContent.querySelectorAll('.personal-task-detail-note').forEach(function(noteCell) {
+                function toggleFullNote() { noteCell.classList.toggle('expanded'); }
+                noteCell.addEventListener('click', toggleFullNote);
+                noteCell.addEventListener('keydown', function(event) {
+                    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleFullNote(); }
+                });
+            });
             taskDetailModal.hidden = false;
         }
         taskStatsWrap.querySelectorAll('.personal-task-stat-row').forEach(function(row) {
@@ -4933,26 +4944,30 @@ async function loadPersonalRecords() {
                 return cleanEmployeeName(e.name).toLowerCase();
             }));
         }
-        function colleagueTaskNames(rec) {
+        // Đồng nghiệp phải được xác định theo đúng nhóm bản ghi của bảng Chi tiết công việc:
+        // ngày + ca + trạng thái ăn + ghi chú + toàn bộ danh sách công đoạn.
+        // Không ghép theo từng công đoạn riêng lẻ vì sẽ nhập nhầm hai bản ghi độc lập
+        // có cùng ngày/ca nhưng khác công đoạn hoặc ghi chú.
+        function personalRecordGroupKey(rec) {
             var tasks = rec && rec.tasks;
             if (typeof tasks === 'string') {
                 try { tasks = JSON.parse(tasks); } catch (_) { tasks = []; }
             }
-            if (!Array.isArray(tasks)) return [];
-            return Array.from(new Set(tasks.map(function(t) {
-                return String(typeof t === 'string' ? t : ((t && t.task) || '')).trim().toLowerCase();
-            }).filter(Boolean)));
+            if (!Array.isArray(tasks)) tasks = [];
+            if (typeof _overviewGroupKey === 'function') return _overviewGroupKey(Object.assign({}, rec, { tasks: tasks }));
+            return JSON.stringify([
+                rec && rec.date || '', rec && rec.shift || '', rec && rec.eat || '',
+                rec && rec.note || '', tasks
+            ]);
         }
         allRecs.forEach(function(r) {
             if (!r || r.deleted || !r.date || !r.shift || !r.employee) return;
             var name = cleanEmployeeName(r.employee);
             var normalized = name.toLowerCase();
             if (visibleNames && !visibleNames.has(normalized)) return;
-            colleagueTaskNames(r).forEach(function(taskName) {
-                var key = JSON.stringify([r.date, r.shift, taskName]);
-                if (!colleagueIndex.has(key)) colleagueIndex.set(key, new Map());
-                colleagueIndex.get(key).set(normalized, name);
-            });
+            var key = personalRecordGroupKey(r);
+            if (!colleagueIndex.has(key)) colleagueIndex.set(key, new Map());
+            colleagueIndex.get(key).set(normalized, name);
         });
 
         personalRecs.forEach(function(recItem) {
@@ -4960,12 +4975,9 @@ async function loadPersonalRecords() {
             var colleaguesByName = new Map();
             var isLeave = /nghỉ|\boff\b/i.test(String(recItem.shift || ''));
             if (!isLeave) {
-                colleagueTaskNames(recItem).forEach(function(taskName) {
-                    var key = JSON.stringify([recItem.date, recItem.shift, taskName]);
-                    var people = colleagueIndex.get(key);
-                    if (people) people.forEach(function(name, normalized) {
-                        if (normalized !== ownName) colleaguesByName.set(normalized, name);
-                    });
+                var people = colleagueIndex.get(personalRecordGroupKey(recItem));
+                if (people) people.forEach(function(name, normalized) {
+                    if (normalized !== ownName) colleaguesByName.set(normalized, name);
                 });
             }
             var uniqueColleagues = Array.from(colleaguesByName.values());

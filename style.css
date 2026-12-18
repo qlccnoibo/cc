@@ -3214,3 +3214,111 @@ body.admin-mode .employee-only {
   #personalSummary .personal-task-detail-card { padding: 14px; }
   #personalSummary .personal-task-detail-item { font-size: 13px; }
 }
+
+
+/* ===== Personal task detail modal: clear table layout ===== */
+#personalSummary .personal-task-detail-card {
+  width: min(560px, 100%);
+  max-height: min(82vh, 720px);
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+#personalSummary .personal-task-detail-header {
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8edf4;
+  margin-bottom: 12px;
+}
+#personalSummary .personal-task-detail-title {
+  font-size: 16px;
+  font-weight: 750;
+  color: #172554;
+}
+#personalSummary .personal-task-detail-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background: #f5f9ff;
+  color: #475569;
+  font-size: 13px;
+}
+#personalSummary .personal-task-detail-summary strong {
+  display: inline-flex;
+  min-width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 13px;
+}
+#personalSummary .personal-task-detail-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e5eaf1;
+  border-radius: 10px;
+}
+#personalSummary .personal-task-detail-table {
+  width: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+#personalSummary .personal-task-detail-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 700;
+  white-space: nowrap;
+}
+#personalSummary .personal-task-detail-table th,
+#personalSummary .personal-task-detail-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #edf1f5;
+  vertical-align: middle;
+}
+#personalSummary .personal-task-detail-table tbody tr:last-child td { border-bottom: 0; }
+#personalSummary .personal-task-detail-table tbody tr:nth-child(even) { background: #fafcff; }
+#personalSummary .personal-task-detail-table tbody tr:hover { background: #f0f7ff; }
+#personalSummary .personal-task-detail-stt { width: 54px; color: #64748b; text-align: center; font-weight: 650; }
+#personalSummary .personal-task-detail-date { font-weight: 600; color: #1e293b; }
+#personalSummary .personal-task-detail-shift { width: 110px; text-align: center; }
+#personalSummary .personal-task-detail-shift .shift-badge { display: inline-flex; justify-content: center; min-width: 58px; }
+#personalSummary .personal-task-detail-empty { padding: 22px 12px; text-align: center; color: #64748b; background: #f8fafc; border-radius: 10px; }
+@media (max-width: 600px) {
+  #personalSummary .personal-task-detail-modal { padding: 12px; }
+  #personalSummary .personal-task-detail-card { width: 100%; max-height: 84vh; padding: 14px 12px; border-radius: 14px; }
+  #personalSummary .personal-task-detail-title { font-size: 14px; }
+  #personalSummary .personal-task-detail-table th,
+  #personalSummary .personal-task-detail-table td { padding: 10px 8px; font-size: 12px; }
+  #personalSummary .personal-task-detail-stt { width: 42px; }
+  #personalSummary .personal-task-detail-shift { width: 90px; }
+}
+
+
+/* Ghi chu trong bang chi tiet cong doan: rut gon va cham de mo rong */
+#personalSummary .personal-task-detail-note {
+  max-width: 230px; min-width: 110px; color: #475569; font-size: 13px;
+  line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
+  cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2; overflow: hidden; transition: background .15s ease;
+}
+#personalSummary .personal-task-detail-note:hover { background: #fff7ed; }
+#personalSummary .personal-task-detail-note.expanded {
+  display: table-cell; -webkit-line-clamp: unset; overflow: visible;
+  white-space: pre-wrap; background: #fffbeb; color: #1e293b; border-radius: 6px;
+}
+#personalSummary .personal-task-detail-note:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
+@media (max-width: 600px) {
+  #personalSummary .personal-task-detail-note { min-width: 90px; max-width: 150px; font-size: 11px; }
+}
