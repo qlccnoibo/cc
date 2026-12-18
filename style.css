@@ -2965,32 +2965,49 @@ body.admin-mode .employee-only {
   line-height: 1.35;
 }
 @media (max-width: 600px) {
+  /* Mo rong bang ra sat phan noi dung tren dien thoai, bu lai le trong cua tab cha. */
   .personal-task-stats-wrap {
-    padding: 10px !important;
-    overflow: hidden;
+    width: calc(100% + 32px) !important;
+    max-width: none !important;
+    margin-left: -16px !important;
+    margin-right: -16px !important;
+    padding: 10px 8px !important;
+    overflow: visible;
+    border-radius: 8px !important;
   }
   .personal-task-stats-wrap h4 {
     font-size: 14px;
     line-height: 1.35;
+    padding: 0 2px;
   }
   .personal-task-stats-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed;
     font-size: 12px;
   }
   .personal-task-stats-table th,
   .personal-task-stats-table td {
-    padding: 7px 5px;
+    box-sizing: border-box;
+    padding: 7px 4px;
     font-size: 12px;
     line-height: 1.35;
+    vertical-align: middle;
   }
-  .personal-task-stats-table th {
-    white-space: normal !important;
-  }
-  .personal-task-stats-table td:nth-child(1) {
-    text-align: center;
-  }
-  .personal-task-stats-table td:nth-child(3),
-  .personal-task-stats-table td:nth-child(4) {
-    text-align: center;
+  /* Dinh nghia cung mot ti le cot cho ca tieu de va du lieu. */
+  .personal-task-stats-table th:nth-child(1),
+  .personal-task-stats-table td:nth-child(1) { width: 10%; text-align: center; padding-left: 2px; padding-right: 2px; }
+  .personal-task-stats-table th:nth-child(2),
+  .personal-task-stats-table td:nth-child(2) { width: 46%; text-align: left; }
+  .personal-task-stats-table th:nth-child(3),
+  .personal-task-stats-table td:nth-child(3) { width: 22%; text-align: center; }
+  .personal-task-stats-table th:nth-child(4),
+  .personal-task-stats-table td:nth-child(4) { width: 22%; text-align: center; }
+  .personal-task-stats-table th { white-space: normal !important; }
+  .personal-task-stats-table td:nth-child(2) strong {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .personal-task-stats-table td:nth-child(3) span {
     display: inline-block;
@@ -3000,7 +3017,12 @@ body.admin-mode .employee-only {
   }
 }
 @media (max-width: 360px) {
-  .personal-task-stats-wrap { padding: 8px !important; }
+  .personal-task-stats-wrap {
+    width: calc(100% + 24px) !important;
+    margin-left: -12px !important;
+    margin-right: -12px !important;
+    padding: 8px 5px !important;
+  }
   .personal-task-stats-table th,
   .personal-task-stats-table td {
     padding: 6px 3px;
