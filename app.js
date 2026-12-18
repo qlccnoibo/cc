@@ -4846,34 +4846,67 @@ async function loadPersonalRecords() {
             taskHtml += '<tr class="personal-task-stat-row" data-task-index="' + idx + '" tabindex="0" role="button" aria-label="Xem ngày và ca thực hiện ' + String(item[0]).replace(/[&<>\"']/g, '') + '"><td>' + (idx + 1) + '</td><td><strong>' + item[0] + '</strong></td><td><span style="background:' + barColor + '; color:white; padding:3px 10px; border-radius:12px; font-weight:600; font-size:13px;">' + countDisplay + '</span></td><td>' + percent + '%</td></tr>'; 
         });
         taskHtml += '</tbody></table>';
-        taskHtml += '<div class="personal-task-detail-modal" hidden role="dialog" aria-modal="true" aria-label="Ngày và ca thực hiện công đoạn"><div class="personal-task-detail-card"><div class="personal-task-detail-header"><strong class="personal-task-detail-title">Chi tiết thực hiện</strong><button type="button" class="personal-task-detail-close" aria-label="Đóng">×</button></div><div class="personal-task-detail-content"></div></div></div>'; 
 
-        // Chi hien thi phan ra chi tiet cho cong doan Boc NL.
-        // Giu nguyen cong thuc tinh so cong va cac dong thong ke hien tai.
-        var bocNLTaskName = taskRanking.map(function(item) { return item[0]; }).find(function(name) {
-            return typeof name === 'string' && name.trim().toLocaleLowerCase('vi') === 'bốc nl';
+        // Chi tiet chi danh cho cac cong doan co tham gia TO HOP nhieu cong doan.
+        // Neu mot cong doan chi xuat hien o cac dong lam rieng thi khong dua xuong bang nay,
+        // du so lan o bang tren la 2, 4 hay 5. Khi da du dieu kien (co mat trong to hop),
+        // tong so lan van duoc cong don tu tat ca cac dong (ca lam rieng va ket hop).
+        var individualTaskBreakdown = {};
+        taskRanking.forEach(function(item) {
+            var combinationName = String(item[0] || '');
+            var combinationCount = Number(item[1]) || 0;
+            var individualNames = Array.from(new Set(combinationName.split(',').map(function(name) {
+                return name.trim();
+            }).filter(Boolean)));
+            if (!individualNames.length || combinationCount <= 0) return;
+
+            var isCombinedTask = individualNames.length > 1;
+            individualNames.forEach(function(name) {
+                if (!individualTaskBreakdown[name]) {
+                    individualTaskBreakdown[name] = { total: 0, appearsInCombination: false };
+                }
+                var breakdown = individualTaskBreakdown[name];
+                breakdown.total += combinationCount;
+                if (isCombinedTask) breakdown.appearsInCombination = true;
+            });
         });
-        if (bocNLTaskName && taskCombinationMap[bocNLTaskName]) {
-            var bocBreakdown = taskCombinationMap[bocNLTaskName];
-            function escapeBocNLNote(value) {
+
+        var repeatedTaskBreakdowns = Object.keys(individualTaskBreakdown).map(function(name) {
+            return { name: name, data: individualTaskBreakdown[name] };
+        }).filter(function(item) {
+            // Hien thi khi cong doan co xuat hien trong it nhat mot to hop
+            // va tong so lan cong don tu bang tren dat tu 2 tro len.
+            return item.data.appearsInCombination && item.data.total >= 2;
+        }).sort(function(a, b) {
+            return b.data.total - a.data.total || a.name.localeCompare(b.name, 'vi');
+        });
+
+        if (repeatedTaskBreakdowns.length) {
+            function escapeTaskBreakdownText(value) {
                 return String(value).replace(/[&<>"']/g, function(ch) {
                     return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
                 });
             }
-            function formatBocNLWork(value) {
+            function formatTaskBreakdownCount(value) {
                 return String(Math.round(value * 100) / 100).replace('.', ',');
             }
-            var bocCombinations = Object.keys(bocBreakdown.together).map(function(key) {
-                return bocBreakdown.together[key];
-            }).sort(function(a, b) { return b.work - a.work; });
-            taskHtml += '<div class="personal-bocnl-note">';
-            taskHtml += '<div class="personal-bocnl-title">' + escapeBocNLNote(bocNLTaskName) + ': ' + formatBocNLWork(primaryTaskCountMap[bocNLTaskName] || 0) + ' công</div>';
-            taskHtml += '<div class="personal-bocnl-line">• Làm riêng: ' + formatBocNLWork(bocBreakdown.alone) + ' công</div>';
-            bocCombinations.forEach(function(item) {
-                taskHtml += '<div class="personal-bocnl-line">• Kết hợp ' + item.names.map(escapeBocNLNote).join(' + ') + ': ' + formatBocNLWork(item.work) + ' công</div>';
+            // Tong hop truc tiep tu bang Thong ke cong doan: tach ten trong tung to hop
+            // theo dau phay va cong don dung so lan/he so da hien thi o bang phia tren.
+            // Chi hien thi cong doan co tong so lan > 1.
+            taskHtml += '<section class="personal-task-breakdown-wrap" aria-label="Thống kê chi tiết công đoạn">' +
+                '<div class="personal-task-breakdown-heading"><strong>Tổng hợp công đoạn</strong></div>' +
+                '<div class="personal-task-frequency-table-wrap"><table class="personal-task-frequency-table">' +
+                '<thead><tr><th>Tên công đoạn</th><th>Lần thực hiện</th></tr></thead><tbody>';
+
+            repeatedTaskBreakdowns.forEach(function(item) {
+                taskHtml += '<tr><td>' + escapeTaskBreakdownText(item.name) + '</td>' +
+                    '<td><span class="personal-task-frequency-count">' + formatTaskBreakdownCount(item.data.total) + '</span></td></tr>';
             });
-            taskHtml += '</div>';
+            taskHtml += '</tbody></table></div></section>';
         }
+
+        taskHtml += '<div class="personal-task-detail-modal" hidden role="dialog" aria-modal="true" aria-label="Ngày và ca thực hiện công đoạn"><div class="personal-task-detail-card"><div class="personal-task-detail-header"><strong class="personal-task-detail-title">Chi tiết thực hiện</strong><button type="button" class="personal-task-detail-close" aria-label="Đóng">×</button></div><div class="personal-task-detail-content"></div></div></div>'; 
+
         taskHtml += '</div>';
         summaryHTML += taskHtml;
     }

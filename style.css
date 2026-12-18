@@ -3311,11 +3311,12 @@ body.admin-mode .employee-only {
   max-width: 230px; min-width: 110px; color: #475569; font-size: 13px;
   line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere;
   cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2; overflow: hidden; transition: background .15s ease;
+  -webkit-line-clamp: 2;line-clamp: 2; overflow: hidden; transition: background .15s ease;
+  
 }
 .personal-task-detail-note:hover { background: #fff7ed; }
 .personal-task-detail-note.expanded {
-  display: table-cell; -webkit-line-clamp: unset; overflow: visible;
+  display: table-cell; -webkit-line-clamp: unset; overflow: visible;line-clamp: 2;
   white-space: pre-wrap; background: #fffbeb; color: #1e293b; border-radius: 6px;
 }
 .personal-task-detail-note:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
@@ -3360,4 +3361,215 @@ body.admin-mode .employee-only {
     border-width: 1.5px !important;
     border-radius: 16px !important;
   }
+}
+
+
+/* Bang tong hop cac cong doan thanh phan trong Tab Ca nhan */
+.personal-task-breakdown-wrap {
+  margin-top: 14px;
+  padding: 14px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .045);
+}
+.personal-task-breakdown-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: #172033;
+  font-size: 14px;
+}
+.personal-task-breakdown-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.personal-task-breakdown-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  border-radius: 8px;
+  color: #1d4ed8;
+  background: #dbeafe;
+  font-size: 16px;
+}
+.personal-task-breakdown-count {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+}
+.personal-task-breakdown-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.personal-task-breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 12px;
+}
+.personal-task-breakdown-table th {
+  padding: 9px 7px;
+  background: #f1f5f9;
+  color: #f10707 !important;
+  text-align: left;
+  font-weight: 700;
+  border-bottom: 1px solid #e2e8f0;
+}
+.personal-task-breakdown-table td {
+  padding: 10px 7px;
+  border-bottom: 1px solid #edf2f7;
+  color: #263244;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.personal-task-breakdown-table tbody tr:last-child td { border-bottom: 0; }
+.personal-task-breakdown-table th:first-child,
+.personal-task-breakdown-table td:first-child { width: 12%; text-align: center; }
+.personal-task-breakdown-table th:nth-child(2),
+.personal-task-breakdown-table td:nth-child(2) { width: 63%; }
+.personal-task-breakdown-table th:last-child,
+.personal-task-breakdown-table td:last-child { width: 25%; text-align: center; }
+.personal-task-breakdown-value {
+  display: inline-block;
+  min-width: 28px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #075985;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  .personal-task-breakdown-wrap { padding: 11px; margin-top: 12px; }
+  .personal-task-breakdown-heading { font-size: 13px; }
+  .personal-task-breakdown-table { font-size: 11px; }
+  .personal-task-breakdown-table th,
+  .personal-task-breakdown-table td { padding: 8px 5px; }
+  .personal-task-breakdown-table th:first-child,
+  .personal-task-breakdown-table td:first-child { width: 12%; }
+  .personal-task-breakdown-table th:nth-child(2),
+  .personal-task-breakdown-table td:nth-child(2) { width: 60%; }
+  .personal-task-breakdown-table th:last-child,
+  .personal-task-breakdown-table td:last-child { width: 28%; }
+}
+
+
+/* Thong ke chi tiet cong doan: chi hien thi the cho cong doan lap lai */
+#personalSummary .personal-task-breakdown-wrap {
+  margin: 14px 0 6px;
+  padding: 12px 14px;
+  border: 1px solid #dbe5f2;
+  border-radius: 12px;
+  background: #fbfdff;
+}
+#personalSummary .personal-task-breakdown-heading {
+  margin: 0 0 10px;
+  color: #243b5a;
+  font-size: 14px;
+  font-weight: 700;
+}
+#personalSummary .personal-task-breakdown-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+#personalSummary .personal-task-breakdown-card {
+  margin: 0;
+  min-width: 0;
+}
+@media (max-width: 600px) {
+  #personalSummary .personal-task-breakdown-wrap {
+    padding: 10px;
+    margin-top: 12px;
+  }
+  #personalSummary .personal-task-breakdown-card {
+    padding: 10px 11px;
+    font-size: 14px;
+  }
+  #personalSummary .personal-task-breakdown-card .personal-bocnl-title {
+    font-size: 16px;
+  }
+}
+
+
+/* Bang Thong ke chi tiet cong doan: chi ten cong doan va so lan thuc hien. */
+.personal-task-frequency-table-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 9px;
+}
+.personal-task-frequency-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: "Times New Roman", Times, serif;
+  font-style: italic;
+  color: #263c60;
+  font-size: 15px;
+}
+.personal-task-frequency-table th {
+  padding: 9px 10px;
+  text-align: left;
+  color: #f10707 !important;
+  background: rgba(219, 234, 254, .58);
+  border-bottom: 1px solid #cbd9ef;
+  font-weight: 700;
+}
+.personal-task-frequency-table th:last-child,
+.personal-task-frequency-table td:last-child {
+  width: 34%;
+  text-align: center;
+}
+.personal-task-frequency-table td {
+  padding: 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, .25);
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.personal-task-frequency-table tbody tr:last-child td { border-bottom: 0; }
+.personal-task-frequency-table td:first-child {
+  color: #173e7c;
+  font-weight: 700;
+}
+.personal-task-frequency-count {
+  display: inline-block;
+  min-width: 34px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #1d4ed8;
+  background: #dbeafe;
+  font-family: inherit;
+  font-style: italic;
+  font-weight: 700;
+  text-align: center;
+}
+.personal-task-breakdown-heading {
+  color: #173e7c;
+  font-family: "Times New Roman", Times, serif;
+  font-style: italic;
+  font-weight: 700;
+}
+@media (max-width: 600px) {
+  .personal-task-frequency-table { font-size: 14px; }
+  .personal-task-frequency-table th,
+  .personal-task-frequency-table td { padding: 8px 7px; }
+  .personal-task-frequency-table th:last-child,
+  .personal-task-frequency-table td:last-child { width: 36%; }
 }
