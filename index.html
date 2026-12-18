@@ -12,7 +12,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <!-- CSS -->
-  <link rel="stylesheet" href="style.css?v=20261217-consecutive-mobile-v1">
+  <link rel="stylesheet" href="style.css?v=20261218-note-modal-v1">
   <!-- PWA -->
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2563eb">
@@ -25,7 +25,7 @@
   <div class="header">
     <h1 style="margin-bottom: 4px;">📋 Hệ thống quản lý & chấm công</h1>
     <p style="font-style: italic; font-size: 12px; color: #fafafa; margin: 0; text-align: right;">
-        Version 3.6 - Copyright by Binh Kca</p>
+        Version 3.2.2 - Copyright by Binh Kca</p>
     <div id="liveClock" style="text-align:left; font-size:14px; color:#f7b206; font-weight:500; margin-top:2px; letter-spacing:0px;"></div>
   </div>
     
@@ -355,7 +355,7 @@
 
   <script>
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js')
+    navigator.serviceWorker.register('sw.js?v=20261218-note-modal-v1', { updateViaCache: 'none' })
         .then(function() { console.log('✅ Service Worker đã đăng ký'); })
         .catch(function(e) { console.error('❌ Lỗi SW:', e); });
 }
@@ -367,7 +367,7 @@ if ('serviceWorker' in navigator) {
   <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
 
   <!-- Code chính của bạn (Đổi version lên 591 để xóa cache cũ) -->
-  <script src="app.js?v=20261217-consecutive-v2-month-search"></script>
+  <script src="app.js?v=20261218-note-modal-v1"></script>
   <script src="ocr-employees.js?v=20261123-ocr-smart-memory-v2"></script>
   <script src="cong-nhan-vien.js?v=20261201-workdays-to-personal-v1"></script>
   <script src="di-lam-lien-tuc.js?v=20261217-consecutive-v4-latest-leave"></script>

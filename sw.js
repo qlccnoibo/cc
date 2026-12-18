@@ -1,5 +1,5 @@
 // Tăng số này lên mỗi khi bạn sửa code (v1 -> v2 -> v3...)
-var CACHE_NAME = 'chamcong-v11'; 
+var CACHE_NAME = 'chamcong-v12-note-modal-v1'; 
 
 var urlsToCache = [
     '/cc/',
