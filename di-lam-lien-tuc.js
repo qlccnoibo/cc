@@ -115,8 +115,7 @@
       var leaveText = person.latestLeaveDate
         ? person.latestLeaveDate.split('-').reverse().join('/')
         : 'Chưa tìm thấy bản ghi Nghỉ trong dữ liệu chấm công hiện có.';
-      var message = 'Nhân viên: ' + person.label + '\\nNgày nghỉ gần nhất: ' + leaveText +
-        (person.latestLeaveDate ? '\\n\\nNgày được xác định từ bản ghi có ca làm là “Nghỉ”, tính đến hết ' + monthLabel(selectedMonth) + '.' : '');
+      var message = 'Nhân viên: ' + person.label + '\nNgày nghỉ gần nhất: ' + leaveText;
       if (typeof showAlert === 'function') showAlert(message, 'Ngày nghỉ gần nhất');
       else window.alert(message);
     }

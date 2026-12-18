@@ -4802,6 +4802,7 @@ async function loadPersonalRecords() {
     // Van theo doi cong doan dau tien de duy tri phan chi tiet rieng cua Boc NL.
     var taskCombinationMap = {};
     var primaryTaskCountMap = {};
+    var taskDetailsMap = {}; // Ngay va ca thuc hien theo tung ten cong doan/to hop
     personalRecs.forEach(function(r) {
         var shiftName = r.shift ? r.shift.split('(')[0].trim().toLowerCase() : '';
         var heSo = shiftName.includes('1/2') || shiftName.includes('bán tg') ? 0.5 : (shiftName.includes('nghỉ') || shiftName.includes('off') ? 0 : 1);
@@ -4814,6 +4815,8 @@ async function loadPersonalRecords() {
         // Hien thi ca hai cong doan trong cung mot dong, khong tach thanh hai muc.
         var statisticTaskName = namesInShift.join(', ');
         taskCountMap[statisticTaskName] = (taskCountMap[statisticTaskName] || 0) + heSo;
+        if (!taskDetailsMap[statisticTaskName]) taskDetailsMap[statisticTaskName] = [];
+        taskDetailsMap[statisticTaskName].push({ date: r.date || '', shift: r.shift || '-' });
 
         var primaryTaskName = namesInShift[0];
         primaryTaskCountMap[primaryTaskName] = (primaryTaskCountMap[primaryTaskName] || 0) + heSo;
@@ -4834,15 +4837,16 @@ async function loadPersonalRecords() {
 
     var taskRanking = Object.entries(taskCountMap).sort(function(a, b) { return b[1] - a[1]; });
     if (taskRanking.length > 0) {
-        var taskHtml = '<div class="personal-task-stats-wrap" style="margin-top:16px; background:white; border-radius:12px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.08);"><h4 style="margin:0 0 12px 0;">📋 Thống kê công đoạn</h4><table class="stats-table-compact personal-task-stats-table" style="width:100%;"><tr><th>STT</th><th>Công đoạn</th><th>Số lần</th><th>Tỉ lệ</th></tr>';
+        var taskHtml = '<div class="personal-task-stats-wrap" style="margin-top:16px; background:white; border-radius:12px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.08);"><h4 class="personal-task-stats-heading">📋 Thống kê công đoạn</h4><table class="stats-table-compact personal-task-stats-table" style="width:100%;"><thead><tr><th>STT</th><th>Công đoạn</th><th>Số lần</th><th>Tỉ lệ</th></tr></thead><tbody>'; 
         var totalTasks = taskRanking.reduce(function(s, item) { return s + item[1]; }, 0);
         taskRanking.forEach(function(item, idx) {
             var countDisplay = item[1] % 1 === 0 ? item[1].toFixed(0) : item[1].toFixed(1);
             var percent = Math.round((item[1] / totalTasks) * 100);
             var barColor = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#ef4444'][idx % 6];
-            taskHtml += '<tr><td>' + (idx + 1) + '</td><td><strong>' + item[0] + '</strong></td><td><span style="background:' + barColor + '; color:white; padding:3px 10px; border-radius:12px; font-weight:600; font-size:13px;">' + countDisplay + '</span></td><td>' + percent + '%</td></tr>';
+            taskHtml += '<tr class="personal-task-stat-row" data-task-index="' + idx + '" tabindex="0" role="button" aria-label="Xem ngày và ca thực hiện ' + String(item[0]).replace(/[&<>\"']/g, '') + '"><td>' + (idx + 1) + '</td><td><strong>' + item[0] + '</strong></td><td><span style="background:' + barColor + '; color:white; padding:3px 10px; border-radius:12px; font-weight:600; font-size:13px;">' + countDisplay + '</span></td><td>' + percent + '%</td></tr>'; 
         });
-        taskHtml += '</table>';
+        taskHtml += '</tbody></table>';
+        taskHtml += '<div class="personal-task-detail-modal" hidden role="dialog" aria-modal="true" aria-label="Ngày và ca thực hiện công đoạn"><div class="personal-task-detail-card"><div class="personal-task-detail-header"><strong class="personal-task-detail-title">Chi tiết thực hiện</strong><button type="button" class="personal-task-detail-close" aria-label="Đóng">×</button></div><div class="personal-task-detail-content"></div></div></div>'; 
 
         // Chi hien thi phan ra chi tiet cho cong doan Boc NL.
         // Giu nguyen cong thuc tinh so cong va cac dong thong ke hien tai.
@@ -4875,6 +4879,40 @@ async function loadPersonalRecords() {
     }
     
     summaryEl.innerHTML = summaryHTML;
+
+    // Click vao mot dong thong ke de xem cac ngay va ca da thuc hien cong doan/to hop do.
+    var taskStatsWrap = summaryEl.querySelector('.personal-task-stats-wrap');
+    if (taskStatsWrap) {
+        var taskDetailModal = taskStatsWrap.querySelector('.personal-task-detail-modal');
+        var taskDetailTitle = taskStatsWrap.querySelector('.personal-task-detail-title');
+        var taskDetailContent = taskStatsWrap.querySelector('.personal-task-detail-content');
+        function closeTaskDetail() { if (taskDetailModal) taskDetailModal.hidden = true; }
+        function openTaskDetail(index) {
+            var selectedTask = taskRanking[index];
+            if (!selectedTask || !taskDetailModal) return;
+            var details = taskDetailsMap[selectedTask[0]] || [];
+            taskDetailTitle.textContent = selectedTask[0] + ' – Ngày và ca thực hiện';
+            taskDetailContent.innerHTML = details.map(function(detail) {
+                var safeDate = escHtml(typeof formatDate === 'function' ? formatDate(detail.date) : detail.date);
+                // Chi hien thi ten ca, bo phan thoi gian trong ngoac neu co.
+                var rawShift = String(detail.shift || '').split('(')[0].trim();
+                var shiftMatch = rawShift.match(/ca\s*(\d+)/i);
+                var displayShift = shiftMatch ? 'Ca ' + shiftMatch[1] : (rawShift || '-');
+                // Dung chinh xac nhan shift-badge va getShiftColorClass nhu bang Chi tiet cham cong.
+                var shiftBadgeClass = getShiftColorClass(rawShift);
+                var safeShift = escHtml(displayShift);
+                return '<div class="personal-task-detail-item"><span>' + safeDate + '</span><b class="shift-badge ' + shiftBadgeClass + '">' + safeShift + '</b></div>';
+            }).join('') || '<div class="personal-task-detail-empty">Không có dữ liệu chi tiết.</div>';
+            taskDetailModal.hidden = false;
+        }
+        taskStatsWrap.querySelectorAll('.personal-task-stat-row').forEach(function(row) {
+            row.addEventListener('click', function() { openTaskDetail(Number(row.getAttribute('data-task-index'))); });
+            row.addEventListener('keydown', function(event) { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openTaskDetail(Number(row.getAttribute('data-task-index'))); } });
+        });
+        var closeTaskDetailBtn = taskStatsWrap.querySelector('.personal-task-detail-close');
+        if (closeTaskDetailBtn) closeTaskDetailBtn.addEventListener('click', closeTaskDetail);
+        taskDetailModal.addEventListener('click', function(event) { if (event.target === taskDetailModal) closeTaskDetail(); });
+    }
 
     // =========================================================
     // 7. VẼ BẢNG CHI TIẾT
